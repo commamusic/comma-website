@@ -1,6 +1,6 @@
 {
-  "catalogUrl": "https://catalog.commamusic.com",
-  "albumUrlPattern": "https://catalog.commamusic.com/album/{id}",
+  "catalogUrl": "/catalog/",
+  "albumUrlPattern": "/catalog/#/album/{id}",
   "contactEmail": "info@commamusic.com",
   "briefUrl": "https://www.411musicgroup.com/",
   "submissionsUrl": "https://tally.so/r/e5Ap00"

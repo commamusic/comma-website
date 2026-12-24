@@ -30,7 +30,7 @@ The domain `commamusic.com` is registered at Bluehost, and its DNS records are m
 **Never change or delete these. Other systems depend on them:**
 
 - **Email (Google Workspace):** the MX records, plus the Google TXT records (SPF, `google._domainkey` DKIM, DMARC, `google-site-verification`). Breaking these stops company email.
-- **`catalog`:** points `catalog.commamusic.com` at SourceAudio (the music catalog).
+- **`catalog`:** still points `catalog.commamusic.com` at SourceAudio. The website stopped using it on 2026-12-24. Before SourceAudio is cancelled, forward it to `https://commamusic.com/catalog/` so links people already have keep working.
 
 Before any DNS change, screenshot the full record list first.
 
@@ -49,6 +49,10 @@ Before any DNS change, screenshot the full record list first.
 Links in `index.html` that carry a `data-link` attribute (`catalog`, `email`, `brief`, `submissions`) take their address from `data/settings.json`. Change them there, not in the HTML.
 
 **Music submissions:** `submissionsUrl` points at the Tally form `https://tally.so/r/e5Ap00`, which feeds the composer application pipeline in Comma Music OS (`commamusic/comma-music-database`, System Truth, Domain 4A). If the form ever changes, update `settings.json` and the OS docs together.
+
+## The catalog player
+
+`catalog/index.html` is the Comma Player: every album, full tracks, reading live from Comma Music OS. It is one self-contained file; the master copy is `player/comma-player.html` in `commamusic/comma-music-database`. `player-test/` only forwards to it. In `data/albums.json`, `id` is the album code from the OS (for example `COMMA26269`), which is also the end of the album's address: `/catalog/#/album/COMMA26269`.
 
 ## Old WordPress addresses
 
