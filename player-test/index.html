@@ -218,7 +218,7 @@ function filter(){
   const songsOn=!showGrid||(find&&!fil)||(fil&&!shown.length);$('list').hidden=!songsOn;$('count').hidden=!songsOn||!!(here&&fil);
   panels();header();if(songsOn)draw();else{$('list').innerHTML='';$('more').hidden=true}mark();
 }
-const card=(a,h)=>`<div class="card" data-c="${a.code}"><a href="#/album/${a.code}"><span class="cv">${a.art?`<img loading="lazy" decoding="async" src="${art(a.code)}" alt="">`:esc(a.title)}</span><b>${esc(a.title)}</b><span class="sub">${esc(h?h+(h===1?' song matches':' songs match'):[a.label,year(a.code)].filter(Boolean).join(', '))}</span></a><button class="play" data-pa="${a.code}" aria-label="Play ${esc(a.title)}">${I.play}</button></div>`;
+const card=(a,h)=>`<div class="card" data-c="${a.code}"><a href="#/album/${a.code}"><span class="cv">${a.art?`<img loading="lazy" decoding="async" src="${art(a.code)}" alt="">`:esc(a.title)}</span><b>${esc(a.title)}</b>${h?`<span class="sub">${h+(h===1?' song matches':' songs match')}</span>`:''}</a><button class="play" data-pa="${a.code}" aria-label="Play ${esc(a.title)}">${I.play}</button></div>`;
 const btn=t=>`<button class="play" data-play="${t.id}" aria-label="Play ${esc(t.title)}">${now===t.id&&!au.paused?I.pause:I.play}</button>`;
 const part=t=>t.title.match(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/)?.[1].replace(/\s*STEM$/i,'')||t.title;
 const kid=t=>`<div class="row ${now===t.id?'on':''}" data-row="${t.id}">${btn(t)}<div class="t" title="${esc(t.title)}"><b>${esc(part(t))}</b></div><span class="num">${mmss(t.secs)}</span></div>`;
