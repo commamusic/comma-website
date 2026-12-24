@@ -9,7 +9,8 @@ Comma's public website: one static page (`index.html`) that fills itself in from
 - **GitHub Pages**, from this repo (`commamusic/comma-website`), branch `main`, folder `/` (root). Every push to `main` republishes the site, usually within a minute or two.
 - The `CNAME` file holds the custom domain (`commamusic.com`). Don't delete it, or the site falls back to `commamusic.github.io`.
 - The repo is public, which GitHub's free plan requires for Pages. Never commit keys, passwords or private data here.
-- Replaced the WordPress site on Bluehost (switch in progress, December 2026).
+- Replaced the WordPress site on Bluehost. DNS switched and the domain verified on GitHub on 2026-12-23.
+- Bluehost: the **domain** renews separately (auto-renew on; never let it lapse). The old **WordPress hosting** is prepaid to May 10, 2027 and is not renewing. The DNS records currently live in that hosting account's cPanel Zone Editor, so before May 2027, confirm with Bluehost that DNS survives the hosting ending (or move DNS to Cloudflare), and delete the legacy records that point at the old server (`162.241.24.110`).
 
 ## Domain and DNS (Bluehost)
 
