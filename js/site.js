@@ -44,9 +44,9 @@
       data.albums[which].forEach(function (a) {
         var href = data.settings.albumUrlPattern.replace("{id}", a.id);
         grid.appendChild(el("li", {}, [
-          el("a", { "class": "album", href: href }, [
+          el("a", { "class": "album", href: href, target: "_blank", rel: "noopener" }, [
             el("img", { src: a.cover, alt: "", width: "300", height: "300", loading: "lazy", decoding: "async" }),
-            el("span", { text: a.title })
+            el("span", { text: a.title }, [el("span", { "class": "visually-hidden", text: " (opens in a new tab)" })])
           ])
         ]));
       });

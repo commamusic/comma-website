@@ -1,6 +1,21 @@
 {
   "latest": [
     {
+      "title": "Electro-Cute",
+      "id": "COMMA26271",
+      "cover": "img/albums/electro-cute.webp"
+    },
+    {
+      "title": "Swagger",
+      "id": "COMMA26273",
+      "cover": "img/albums/swagger.webp"
+    },
+    {
+      "title": "Simmering: Suspense & Tension",
+      "id": "COMMA26272",
+      "cover": "img/albums/simmering-suspense-and-tension.webp"
+    },
+    {
       "title": "Off to War",
       "id": "COMRT26270",
       "cover": "img/albums/off-to-war.webp"
