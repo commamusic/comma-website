@@ -30,7 +30,7 @@ The domain `commamusic.com` is registered at Bluehost, and its DNS records are m
 **Never change or delete these. Other systems depend on them:**
 
 - **Email (Google Workspace):** the MX records, plus the Google TXT records (SPF, `google._domainkey` DKIM, DMARC, `google-site-verification`). Breaking these stops company email.
-- **`catalog`:** still points `catalog.commamusic.com` at SourceAudio. The website stopped using it on 2026-12-24. Before SourceAudio is cancelled, forward it to `https://commamusic.com/catalog/` so links people already have keep working.
+- **`catalog`:** CNAME to `commamusic.github.io`. The repo `commamusic/catalog-redirect` forwards `catalog.commamusic.com` to `https://commamusic.com/catalog/`. Before 2026-12-24 it was `web3.sourceaudio.com`.
 
 Before any DNS change, screenshot the full record list first.
 
