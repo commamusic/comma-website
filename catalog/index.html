@@ -58,7 +58,7 @@ nav{display:flex;gap:18px}nav a{color:var(--dim);text-decoration:none;font:600 1
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.act button{min-height:44px;border-radius:22px;padding:0 20px;font:600 17px var(--narrow)}#pa{background:var(--accent);color:#101010}#cp{border:1px solid var(--line)}
 .tn{color:var(--dim)}.sub a,.alb a,#na a{color:inherit;text-decoration:none}.alb a:hover,#na a:hover{color:var(--text);text-decoration:underline}
 main{max-width:1240px;margin:0 auto;padding:0 24px 130px}
-#count{color:var(--dim);margin:12px 0 6px}
+#sel .q{display:inline-block;max-width:min(52vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}#count{color:var(--dim);margin:12px 0 6px}
 .song{border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:40px minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.6fr) 54px 72px 84px;gap:12px;align-items:center;min-height:52px}
 .play{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:grid;place-items:center}
@@ -217,9 +217,9 @@ function filter(){
   $('tools').hidden=view==='album';$('so').hidden=!showGrid;$('gh').hidden=!(showGrid&&find&&!fil&&al.length);
   $('grid').innerHTML=al.map(a=>card(a,hits.get(a.code))).join('');
   const n=(c,x)=>c.toLocaleString()+' '+x+(c===1?'':'s'),txt=(at,x)=>`<button class="txt" ${at}>${x}</button>`;
-  $('sel').hidden=!fil;alCode?$('selh').append($('sel')):$('pan').after($('sel'));
-  if(fil){let h=(kOn()?['g','k']:['g']).flatMap(t=>[...picked[t]].sort().map(x=>`<button data-x="${t}" data-v="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)} ×</button>`)).join('')+txt('data-clear','Clear all');
-    if(here)h+=none?'<span>No songs on this album match.</span>':allHere?`<span>Showing all ${n(here.length,'song')}</span>`+txt('data-all','Show matches only'):shown.length<here.length?`<span>${shown.length} of ${n(here.length,'song')} match</span>`+txt('data-all','Show the whole album'):`<span>Every song on this album matches</span>`;
+  $('sel').hidden=!fil&&!find;alCode?$('selh').append($('sel')):$('pan').after($('sel'));
+  if(fil||find){let h=(find?`<button data-s aria-label="Clear search"><span class="q">Search: ${esc($('q').value.trim())}</span> ×</button>`:'')+(kOn()?['g','k']:['g']).flatMap(t=>[...picked[t]].sort().map(x=>`<button data-x="${t}" data-v="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)} ×</button>`)).join('')+txt('data-clear',fil?'Clear all':'Clear search');
+    if(!fil);else if(here)h+=none?'<span>No songs on this album match.</span>':allHere?`<span>Showing all ${n(here.length,'song')}</span>`+txt('data-all','Show matches only'):shown.length<here.length?`<span>${shown.length} of ${n(here.length,'song')} match</span>`+txt('data-all','Show the whole album'):`<span>Every song on this album matches</span>`;
     else if(showGrid&&shown.length)h+=`<span>${n(al.length,'album')}, ${n(shown.length,'song')}</span><a class="txt" href="#/tracks">See the songs</a>`;
     $('sel').innerHTML=h}
   const songsOn=!showGrid||(find&&!fil)||(fil&&!shown.length);$('list').hidden=!songsOn;$('count').hidden=!songsOn||!!(here&&fil);
@@ -305,12 +305,15 @@ $('list').onclick=e=>{const p=e.target.closest('[data-play]'),o=e.target.closest
   if(p)play(p.dataset.play);else if(o){const k=o.dataset.open,g=songs.find(s=>s.k===k),foc=()=>[...document.querySelectorAll('[data-open]')].find(b=>b.dataset.open===k)?.focus();
     if(open.has(k)){open.delete(k);if(g.kids?.err)g.kids=null}else{open.add(k);if(!g.kids)kids(g).then(()=>{if(open.has(k)){draw();foc()}})}
     draw();foc()}};
-let deb;$('q').oninput=()=>{clearTimeout(deb);deb=setTimeout(()=>{limit=PAGE;if(view==='album'){const v=$('q').value;history.pushState(null,'','#/');view='albums';gridY=0;alCode='';document.title='Comma Music Catalog';$('q').value=v}filter()},120)};
+// Albums, Tracks and the logo always start fresh: with a search typed in, they used to do nothing.
+let deb;const noQ=()=>{clearTimeout(deb);$('q').value=''};
+for(const a of document.querySelectorAll('.brand,#n1,#n2'))a.addEventListener('click',()=>{noQ();if((location.hash||'#/')===a.getAttribute('href'))route()});
+$('q').oninput=()=>{clearTimeout(deb);deb=setTimeout(()=>{limit=PAGE;if(view==='album'){const v=$('q').value;history.pushState(null,'','#/');view='albums';gridY=0;alCode='';document.title='Comma Music Catalog';$('q').value=v}filter()},120)};
 $('so').onchange=filter;$('tools').onclick=e=>{const p=e.target.closest('[data-p]');if(p){panel=panel===p.dataset.p?'':p.dataset.p;panels();$('pl').scrollTop=0}};
 const refocus=(box,q)=>$(box).querySelector(q)?.focus({preventScroll:true});
 $('px').onclick=()=>{const p=panel;panel='';panels();document.querySelector('[data-p="'+p+'"]').focus()};
 $('pl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,s=picked[panel];s.has(v)?s.delete(v):s.add(v);limit=PAGE;filter();refocus('pan','[data-v="'+CSS.escape(v)+'"]')};
-$('sel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)picked[b.dataset.x].delete(b.dataset.v);else if('clear' in b.dataset){picked.g.clear();picked.k.clear()}else allHere=!allHere;limit=PAGE;filter();refocus('sel','button')};
+$('sel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)picked[b.dataset.x].delete(b.dataset.v);else if('s' in b.dataset)noQ();else if('clear' in b.dataset){noQ();picked.g.clear();picked.k.clear()}else allHere=!allHere;limit=PAGE;filter();refocus('sel','button')};
 $('grid').addEventListener('click',e=>{if(e.target.closest('a'))gridY=scrollY});$('n1').addEventListener('click',()=>{gridY=0});document.querySelector('.brand').addEventListener('click',()=>{gridY=0});
 $('grid').onclick=e=>{const p=e.target.closest('[data-pa]');if(p)playAlbum(p.dataset.pa)};
 $('pa').onclick=()=>playAlbum(alCode);
