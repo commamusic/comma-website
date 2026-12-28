@@ -289,15 +289,28 @@ function mark(){
   if(alCode)$('pa').textContent=nc===alCode&&!au.paused?'Pause':'Play album';
   $('pp').innerHTML=au.paused?I.play:I.pause;$('pp').setAttribute('aria-label',au.paused?'Play':'Pause');
 }
+// Links come from our own function (player-link), one song at a time, and last 15 minutes. Paused longer than that, the song gets a new link and carries on from the same spot.
+let until=0,retried=false;
+async function link(t){
+  const{data,error}=await sb.functions.invoke('player-link',{body:{id:t.id}});
+  if(!error&&data?.url){until=Date.now()+(data.seconds-30)*1000;return{url:data.url}}
+  return{msg:error?.context?.status===429?"You've played a lot of songs in a short time. Please try again later.":`Couldn't load "${t.title}". Try again in a moment.`};
+}
+async function renew(){
+  const t=byId.get(now),at=au.currentTime||0,mine=++req;if(!t)return;
+  const r=await link(t);if(mine!==req)return;
+  if(!r.url){$('err').textContent=r.msg;mark();return}
+  $('err').textContent='';au.src=r.url;au.addEventListener('loadedmetadata',()=>{if(at)au.currentTime=at},{once:true});au.play().catch(()=>{});
+}
 async function play(id,keep){
-  if(id===now&&au.src){au.paused?au.play():au.pause();return}
+  if(id===now&&au.src){if(!au.paused)au.pause();else if(Date.now()>until)renew();else au.play();return}
   const t=byId.get(id);if(!t)return;
   if(!keep){const s=shown.find(s=>s.main.id===id);queue=s?shown.map(s=>s.main.id):(g=>g?[g.main,...g.kids.vers,...g.kids.stems].map(x=>x.id):[id])(songs.find(s=>s.kids?.vers&&[...s.kids.vers,...s.kids.stems].some(x=>x.id===id)))}
   const mine=++req;now=id;au.pause();$('err').textContent='';$('bar').hidden=false;$('nt').textContent=t.title;$('na').innerHTML=`<span>${esc(t.artist)}`+` · <a href="#/album/${t.code}">${esc(t.album)}</a></span>${ibtn(t)}`;{const c=byCode.get(t.code);$('nc').src=c?.art?art(t.code):'data:,'}$('tot').textContent=mmss(t.secs);$('sk').value=0;$('cur').textContent='0:00';mark();paint();
-  const {data,error}=await sb.storage.from('catalog-audio').createSignedUrl(t.code+'/'+t.id+'.mp3',7200);
+  retried=false;const r=await link(t);
   if(mine!==req)return;
-  if(error){now=null;au.removeAttribute('src');mark();$('err').textContent=`Couldn't load "${t.title}". Try again in a moment.`;return}
-  au.src=data.signedUrl;au.play().catch(()=>{});wave(t,data.signedUrl);
+  if(!r.url){now=null;au.removeAttribute('src');mark();$('err').textContent=r.msg;return}
+  au.src=r.url;au.play().catch(()=>{});wave(t,r.url);
 }
 function playAlbum(c){if(byId.get(now)?.code===c&&au.src){play(now);return}const l=songs.filter(s=>s.main.code===c).map(s=>s.main.id);queue=l;play(l[0],true)}
 const step=d=>{const i=queue.indexOf(now)+d;if(i>=0&&i<queue.length)play(queue[i],true)};
@@ -321,7 +334,7 @@ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(location.href)
 $('more').onclick=()=>{limit+=PAGE;draw()};
 $('pp').onclick=()=>now&&play(now);$('pv').onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);$('nx').onclick=()=>step(1);
 au.onplay=au.onpause=mark;au.onended=()=>step(1);
-au.onerror=()=>{if(au.src&&now)$('err').textContent=`Playback stopped on "${byId.get(now).title}". Press play on another track, then try it again.`};
+au.onerror=()=>{if(au.src&&now&&!retried&&Date.now()>until){retried=true;renew();return}if(au.src&&now)$('err').textContent=`Playback stopped on "${byId.get(now).title}". Press play on another track, then try it again.`};
 // Waveform: 400 levels per track. PREVIEW: worked out in the browser from the MP3; to be stored ready-made before launch.
 const peaks=new Map(),css=getComputedStyle(document.documentElement);let hover=null;
 async function wave(t,url){
