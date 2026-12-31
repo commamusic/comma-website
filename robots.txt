@@ -1,3 +1,10 @@
 User-agent: *
 Allow: /
+
+# Meta's crawlers opened the catalog about 24,000 times a day (December 2026), and each visit downloads the whole song list.
+# facebookexternalhit is not listed on purpose: it makes the preview when someone shares a link.
+User-agent: meta-externalagent
+User-agent: meta-webindexer
+Disallow: /catalog/
+
 Sitemap: https://www.commamusic.com/sitemap.xml
