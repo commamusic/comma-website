@@ -70,23 +70,16 @@
 
   function placements(data) {
     var grid = document.getElementById("placement-grid");
-    var buttons = document.querySelectorAll("#placement-filters button");
-    function render(filter) {
-      grid.innerHTML = "";
-      data.placements.filter(function (p) { return filter === "all" || p.category === filter; }).forEach(function (p) {
-        grid.appendChild(el("li", { "class": "placement" }, [
-          el("img", { src: p.image, alt: p.brand + ", " + p.title.replace(/[“”]/g, ""), width: "960", height: "540", loading: "lazy", decoding: "async" }),
-          el("div", { "class": "placement__text" }, [
-            el("span", { "class": "placement__brand", text: p.brand }),
-            el("span", { text: p.title }),
-            el("span", { "class": "placement__type", text: p.label })
-          ])
-        ]));
-      });
-      buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false"); });
-    }
-    buttons.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-filter")); }); });
-    render("all");
+    data.placements.forEach(function (p) {
+      grid.appendChild(el("li", { "class": "placement" }, [
+        el("img", { src: p.image, alt: p.brand + ", " + p.title.replace(/[“”]/g, ""), width: "960", height: "540", loading: "lazy", decoding: "async" }),
+        el("div", { "class": "placement__text" }, [
+          el("span", { "class": "placement__brand", text: p.brand }),
+          el("span", { text: p.title }),
+          el("span", { "class": "placement__type", text: p.label })
+        ])
+      ]));
+    });
   }
 
   function brands(data) {
