@@ -2,6 +2,6 @@
   "catalogUrl": "/catalog/",
   "albumUrlPattern": "/catalog/#/album/{id}",
   "contactEmail": "info@commamusic.com",
-  "briefUrl": "https://www.411musicgroup.com/",
+  "briefUrl": "mailto:licensing@411musicgroup.com?subject=Music%20brief%20for%20Comma",
   "submissionsUrl": "https://tally.so/r/e5Ap00"
 }
